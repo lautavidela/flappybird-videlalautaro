@@ -67,29 +67,40 @@ while run:
     screen.blit(ground_img, (ground_scroll, ground_y_pos))
     draw_text(str(score), font, ORANGE, int(SCREEN_WIDTH / 2), 20)
 
-    # LÓGICA DEL JUEGO ACTIVO
-    if flying and not game_over:
-        if len(pipe_group) > 0:
-            if bird_group.sprites()[0].rect.left > pipe_group.sprites()[0].rect.left and \
-               bird_group.sprites()[0].rect.right < pipe_group.sprites()[0].rect.right and not pass_pipe:
-                pass_pipe = True
-            if pass_pipe and bird_group.sprites()[0].rect.left > pipe_group.sprites()[0].rect.right:
-                score += 1
-                pass_pipe = False
+# LÓGICA DEL JUEGO ACTIVO
+if flying and not game_over:
+    # Revisa si hay tuberías en la pantalla
+    if len(pipe_group) > 0:
+        # Mejora: Obtenemos el pájaro y la tubería una sola vez para no repetir código
+        bird = bird_group.sprites()[0]
+        first_pipe = pipe_group.sprites()[0]
         
-        time_now = pygame.time.get_ticks()
-        if time_now - last_pipe > PIPE_FREQUENCY:
-            pipe_height = random.randint(-100, 100)
-            btm_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, -1)
-            top_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, 1)
-            pipe_group.add(btm_pipe, top_pipe)
-            last_pipe = time_now
+        # --- IF CORREGIDO ---
+        # Usamos paréntesis para dividir la condición en varias líneas. Es más limpio que usar '\'.
+        if (bird.rect.left > first_pipe.rect.left and
+            bird.rect.right < first_pipe.rect.right and
+            not pass_pipe):
+            pass_pipe = True
+            
+        # Cuando el pájaro ya cruzó la tubería por completo, sumamos el punto
+        if pass_pipe and bird.rect.left > first_pipe.rect.right:
+            score += 1
+            pass_pipe = False
+    
+    # El resto de tu código sigue igual
+    time_now = pygame.time.get_ticks()
+    if time_now - last_pipe > PIPE_FREQUENCY:
+        pipe_height = random.randint(-100, 100)
+        btm_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, -1)
+        top_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, 1)
+        pipe_group.add(btm_pipe, top_pipe)
+        last_pipe = time_now
 
-        ground_scroll -= SCROLL_SPEED
-        if abs(ground_scroll) > 35:
-            ground_scroll = 0
-        
-        pipe_group.update()
+    ground_scroll -= SCROLL_SPEED
+    if abs(ground_scroll) > 35:
+        ground_scroll = 0
+    
+    pipe_group.update()
     
     bird_group.update(flying, game_over, entering_name)
 
