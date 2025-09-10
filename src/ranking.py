@@ -1,6 +1,3 @@
-# src/ranking.py
-
-# Ruta al archivo de ranking, relativa a la carpeta principal del proyecto
 ranking_file = 'ranking.txt'
 
 def cargar_ranking():

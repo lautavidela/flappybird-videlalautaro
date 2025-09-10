@@ -1,10 +1,8 @@
-# src/main.py
-
 import pygame
 from pygame.locals import *
 import random
 
-# Importar nuestros propios módulos
+#Se importa modulos
 from settings import *
 from sprites import Bird, Pipe, Button
 from ranking import cargar_ranking, guardar_ranking, dibujar_ranking
@@ -67,40 +65,37 @@ while run:
     screen.blit(ground_img, (ground_scroll, ground_y_pos))
     draw_text(str(score), font, ORANGE, int(SCREEN_WIDTH / 2), 20)
 
-# LÓGICA DEL JUEGO ACTIVO
-if flying and not game_over:
-    # Revisa si hay tuberías en la pantalla
-    if len(pipe_group) > 0:
-        # Mejora: Obtenemos el pájaro y la tubería una sola vez para no repetir código
-        bird = bird_group.sprites()[0]
-        first_pipe = pipe_group.sprites()[0]
-        
-        # --- IF CORREGIDO ---
-        # Usamos paréntesis para dividir la condición en varias líneas. Es más limpio que usar '\'.
-        if (bird.rect.left > first_pipe.rect.left and
-            bird.rect.right < first_pipe.rect.right and
-            not pass_pipe):
-            pass_pipe = True
-            
-        # Cuando el pájaro ya cruzó la tubería por completo, sumamos el punto
-        if pass_pipe and bird.rect.left > first_pipe.rect.right:
-            score += 1
-            pass_pipe = False
-    
-    # El resto de tu código sigue igual
-    time_now = pygame.time.get_ticks()
-    if time_now - last_pipe > PIPE_FREQUENCY:
-        pipe_height = random.randint(-100, 100)
-        btm_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, -1)
-        top_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, 1)
-        pipe_group.add(btm_pipe, top_pipe)
-        last_pipe = time_now
 
-    ground_scroll -= SCROLL_SPEED
-    if abs(ground_scroll) > 35:
-        ground_scroll = 0
-    
-    pipe_group.update()
+    # LÓGICA DEL JUEGO ACTIVO
+    if flying and not game_over:
+        # Revisa si hay tuberías en la pantalla
+        if len(pipe_group) > 0:
+            bird = bird_group.sprites()[0]
+            first_pipe = pipe_group.sprites()[0]
+
+            if (bird.rect.left > first_pipe.rect.left and
+                bird.rect.right < first_pipe.rect.right and
+                not pass_pipe):
+                pass_pipe = True
+                
+            # Cuando el pájaro ya cruzó la tubería por completo, sumamos el punto
+            if pass_pipe and bird.rect.left > first_pipe.rect.right:
+                score += 1
+                pass_pipe = False
+        
+        time_now = pygame.time.get_ticks()
+        if time_now - last_pipe > PIPE_FREQUENCY:
+            pipe_height = random.randint(-100, 100)
+            btm_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, -1)
+            top_pipe = Pipe(SCREEN_WIDTH, int(SCREEN_HEIGHT / 2) + pipe_height, 1)
+            pipe_group.add(btm_pipe, top_pipe)
+            last_pipe = time_now
+
+        ground_scroll -= SCROLL_SPEED
+        if abs(ground_scroll) > 35:
+            ground_scroll = 0
+        
+        pipe_group.update()
     
     bird_group.update(flying, game_over, entering_name)
 
@@ -114,14 +109,19 @@ if flying and not game_over:
             
             is_high_score = False
             if score > 0:
-                # Lógica de récord mejorada y más clara
                 if len(ranking) < 3:
-                    # Si la tabla no está llena, solo entra si el puntaje no es un empate
-                    existing_scores = [s for s, n in ranking]
+                    #Si la tabla no está llena, solo entra si el puntaje no es un empate.
+                    #Creamos una lista vacía para guardar solo los puntajes existentes.
+                    existing_scores = []
+                    #Recorremos el ranking y guardamos cada puntaje en la lista.
+                    for entry in ranking:
+                        existing_scores.append(entry[0])
+                    #Ahora comprobamos si el nuevo puntaje ya existe.
                     if score not in existing_scores:
                         is_high_score = True
                 else:
-                    # Si la tabla está llena, debe superar al último
+                    # Si la tabla está llena, debe superar al último.
+                    # ranking[-1] es el último elemento, y ranking[-1][0] es su puntaje.
                     if score > ranking[-1][0]:
                         is_high_score = True
             
@@ -144,7 +144,6 @@ if flying and not game_over:
                 player_name = ''
                 score = reset_game()
 
-    # MANEJO DE EVENTOS (Este bloque debe estar indentado al mismo nivel que "if game_over:")
     for event in pygame.event.get():
         if event.type == pygame.QUIT:
             run = False
